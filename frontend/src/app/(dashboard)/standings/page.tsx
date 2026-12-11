@@ -1,5 +1,6 @@
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs } from "@/components/ui/tabs";
+import { ChampionshipInsights } from "@/components/standings/championship-insights";
 import { ConstructorStandingsSection } from "@/components/standings/constructor-standings-section";
 import { DriverStandingsSection } from "@/components/standings/driver-standings-section";
 import { ProgressionChart } from "@/components/standings/progression-chart";
@@ -44,29 +45,38 @@ export default async function StandingsPage({ searchParams }: StandingsPageProps
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Driver Championship Progression</CardTitle>
-          </CardHeader>
-          <ProgressionChart
-            data={standings.progression}
-            series={standings.progressionDriverCodes}
-            kind="driver"
-          />
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Constructor Championship Progression</CardTitle>
-          </CardHeader>
-          <ProgressionChart
-            data={standings.constructorProgression}
-            series={standings.progressionConstructorRefs}
-            kind="constructor"
-            seriesLabels={Object.fromEntries(
-              standings.constructorStandings.map((row) => [row.constructorRef, row.constructorName])
-            )}
-          />
-        </Card>
+        <div className="space-y-3">
+          <Card>
+            <CardHeader>
+              <CardTitle>Driver Championship Progression</CardTitle>
+            </CardHeader>
+            <ProgressionChart
+              data={standings.progression}
+              series={standings.progressionDriverCodes}
+              kind="driver"
+            />
+          </Card>
+          <ChampionshipInsights kind="driver" rows={standings.driverStandings} />
+        </div>
+        <div className="space-y-3">
+          <Card>
+            <CardHeader>
+              <CardTitle>Constructor Championship Progression</CardTitle>
+            </CardHeader>
+            <ProgressionChart
+              data={standings.constructorProgression}
+              series={standings.progressionConstructorRefs}
+              kind="constructor"
+              seriesLabels={Object.fromEntries(
+                standings.constructorStandings.map((row) => [
+                  row.constructorRef,
+                  row.constructorName,
+                ])
+              )}
+            />
+          </Card>
+          <ChampionshipInsights kind="constructor" rows={standings.constructorStandings} />
+        </div>
       </div>
 
       <Card>
