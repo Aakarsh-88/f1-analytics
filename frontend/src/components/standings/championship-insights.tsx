@@ -1,4 +1,8 @@
 import type { ConstructorStandingRow, DriverStandingRow } from "@/types/standings";
+import { Trophy } from "lucide-react";
+
+const INSIGHT_CARD_BACKGROUND = "bg-[#2B3542] hover:bg-[#2B3542]";
+const SEASON_ANALYSIS_BACKGROUND = "bg-[#20252D]";
 
 type ChampionshipInsightsProps =
   | { kind: "driver"; rows?: Array<DriverStandingRow | null> | null }
@@ -92,23 +96,83 @@ export function ChampionshipInsights(props: ChampionshipInsightsProps) {
     props.kind === "driver"
       ? "Top-three driver standings are unavailable."
       : "Top-three constructor standings are unavailable.";
+  const accentStyles = {
+    first: {
+      cardClass: "border-l-amber-300/60",
+    },
+    second: {
+      cardClass: "border-l-cyan-300/50",
+    },
+    third: {
+      cardClass: "border-l-rose-300/40",
+    },
+  };
 
   return (
     <section
       aria-labelledby={`${props.kind}-insights-heading`}
-      className="rounded-lg border border-l-2 border-f1-red/20 border-l-f1-red bg-[rgb(var(--surface-card))] px-4 py-3"
+      className={`rounded-lg border border-slate-700/70 p-3 text-slate-100 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none sm:p-4 ${SEASON_ANALYSIS_BACKGROUND}`}
     >
-      <h3
-        className="font-display text-xs font-semibold uppercase tracking-wider text-f1-red"
-        id={`${props.kind}-insights-heading`}
-      >
-        💡 Insights
-      </h3>
-      <div className="mt-1.5 space-y-1 text-sm leading-relaxed text-[rgb(var(--text-primary))]">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-amber-300/10 text-amber-300">
+            <Trophy aria-hidden="true" size={17} strokeWidth={1.8} />
+          </span>
+          <div>
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-300/90">
+              Season analysis
+            </p>
+            <h3
+              className="mt-0.5 font-display text-base font-semibold text-white"
+              id={`${props.kind}-insights-heading`}
+            >
+              <span className="sr-only">💡 Insights</span>
+              <span aria-hidden="true">Championship Insights</span>
+            </h3>
+          </div>
+        </div>
+        <span className="w-fit border-l border-slate-600 pl-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          {props.kind === "driver" ? "Driver standings" : "Constructor standings"}
+        </span>
+      </div>
+
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
         {narratives.length > 0 ? (
-          narratives.map((narrative) => <p key={narrative}>{narrative}</p>)
+          narratives.map((narrative, index) => {
+            const accentIndex = index % 3;
+            const accent =
+              accentIndex === 1
+                ? accentStyles.second
+                : accentIndex === 2
+                  ? accentStyles.third
+                  : accentStyles.first;
+
+            return (
+              <article
+                className={`min-w-0 rounded-md border border-l-2 border-slate-700/60 px-3.5 py-3 transition-colors duration-200 motion-reduce:transition-none ${INSIGHT_CARD_BACKGROUND} ${accent.cardClass}`}
+                key={narrative}
+              >
+                <p className="text-sm font-medium leading-relaxed text-slate-100">
+                  {narrative.split(/(\d+(?:\.\d+)?)/g).map((part, partIndex) =>
+                    /^\d+(?:\.\d+)?$/.test(part) ? (
+                      <strong
+                        className="font-mono font-bold tabular-nums text-amber-200"
+                        key={partIndex}
+                      >
+                        {part}
+                      </strong>
+                    ) : (
+                      part
+                    )
+                  )}
+                </p>
+              </article>
+            );
+          })
         ) : (
-          <p>{unavailableMessage}</p>
+          <p className="rounded-md border border-dashed border-slate-600/70 bg-slate-950/20 px-4 py-3 text-sm leading-relaxed text-slate-300 sm:col-span-2">
+            {unavailableMessage}
+          </p>
         )}
       </div>
     </section>

@@ -54,9 +54,8 @@ describe("ChampionshipInsights", () => {
     ];
 
     const { rerender } = render(<ChampionshipInsights kind="constructor" rows={rows} />);
-    expect(
-      screen.getByText("The champion finished 25 points ahead of the runner-up.")
-    ).toBeInTheDocument();
+    const insights = screen.getByRole("region", { name: "💡 Insights" });
+    expect(insights).toHaveTextContent("The champion finished 25 points ahead of the runner-up.");
 
     rerender(
       <ChampionshipInsights
@@ -64,7 +63,7 @@ describe("ChampionshipInsights", () => {
         rows={rows.map((row) => (row.position === 2 ? { ...row, points: Number.NaN } : row))}
       />
     );
-    expect(screen.queryByText(/points ahead of the runner-up/)).not.toBeInTheDocument();
+    expect(insights).not.toHaveTextContent(/points ahead of the runner-up/);
   });
 
   it("handles absent top-three standings without inferring ranks", () => {
